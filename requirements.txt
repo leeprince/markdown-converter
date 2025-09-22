@@ -1,0 +1,17 @@
+# Markdown转换器项目依赖
+# 安装命令: pip install -r requirements.txt
+
+# Web框架
+Flask==2.3.3
+
+# Windows剪贴板操作
+pywin32==306
+
+# HTML转Markdown
+html2text==2020.1.16
+
+# 正则表达式处理（Python内置，但列出以明确依赖）
+# re - Python内置模块
+
+# 系统相关（Python内置）
+# sys - Python内置模块

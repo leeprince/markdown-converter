@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI输出Markdown转换器</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            max-width: 800px; 
+            margin: 40px auto; 
+            padding: 20px; 
+            line-height: 1.6;
+        }
+        .container {
+            border: 2px dashed #4a90e2;
+            padding: 30px;
+            text-align: center;
+            border-radius: 8px;
+            background: #f5f9ff;
+        }
+        .btn {
+            background: #4a90e2;
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin: 15px 0;
+            font-weight: 600;
+        }
+        .btn:hover {
+            background: #3a7bc8;
+        }
+        .btn:disabled {
+            background: #b0c4de;
+            cursor: not-allowed;
+        }
+        textarea {
+            width: 100%;
+            height: 300px;
+            margin: 25px 0;
+            padding: 15px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+            background: #f8f9fa;
+            color: #333;
+            box-sizing: border-box;
+        }
+        .status {
+            color: #555;
+            font-style: italic;
+            margin: 15px 0;
+            min-height: 20px;
+        }
+        .info {
+            background: #e3f2fd;
+            border-left: 4px solid #4a90e2;
+            padding: 12px;
+            border-radius: 0 4px 4px 0;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        .highlight {
+            background: #e3f2fd;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <h1>✨ AI输出Markdown转换器</h1>
+    <p>从AI输出复制内容后，直接点击下方按钮自动转换</p>
+    
+    <div class="container">
+        <p>1. <span class="highlight">从AI输出复制内容</span>（不要粘贴到此处）</p>
+        <p>2. <span class="highlight">点击按钮</span>自动转换为Markdown</p>
+        <p>3. <span class="highlight">点击复制按钮</span>获取转换后内容</p>
+        
+        <div class="status" id="status">等待转换...</div>
+        
+        <textarea id="resultArea" readonly placeholder="转换后的Markdown内容将显示在这里"></textarea>
+        
+        <button class="btn" id="convertBtn" onclick="convert()">
+            🚀 读取剪切板内容自动转化为Markdown
+        </button>
+        
+        <button class="btn" id="copyBtn" style="display: none;" onclick="copyResult()">
+            📋 复制转换后内容
+        </button>
+        
+        <button class="btn" id="resetBtn" style="display: none; background: #6c757d;" onclick="resetConverter()">
+            🔄 重新转换
+        </button>
+        
+        <div class="info">
+            <strong>为什么这样设计？</strong><br>
+            AI输出复制的是HTML格式内容，本工具直接读取剪贴板的HTML，转换后得到标准Markdown
+        </div>
+    </div>
+
+    <script>
+        const resultArea = document.getElementById('resultArea');
+        const status = document.getElementById('status');
+        const convertBtn = document.getElementById('convertBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        async function convert() {
+            // 禁用按钮防止重复点击
+            convertBtn.disabled = true;
+            convertBtn.textContent = '🔄 正在转换...';
+            
+            try {
+                status.textContent = '⏳ 正在读取剪贴板内容...';
+                const response = await fetch('/convert', { method: 'POST' });
+                
+                // 检查HTTP响应状态
+                if (!response.ok) {
+                    throw new Error(`HTTP错误: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('服务器响应:', data); // 添加调试日志
+                
+                if (data.error) {
+                    status.textContent = '❌ ' + data.error;
+                    // 确保复制按钮保持隐藏
+                    copyBtn.style.display = 'none';
+                    convertBtn.disabled = false;
+                    convertBtn.textContent = '🚀 读取剪切板内容自动转化为Markdown';
+                    return;
+                }
+                
+                // 显示结果
+                if (data.markdown !== undefined) {
+                    resultArea.value = data.markdown;
+                    status.textContent = '✅ 转换成功！内容已显示在下方区域';
+                    
+                    // 显示复制按钮并启用
+                    copyBtn.style.display = 'inline-block';
+                    copyBtn.disabled = false;
+                    copyBtn.textContent = '📋 复制转换后内容';
+                    
+                    // 转换成功，隐藏转换按钮，显示复制和重置按钮
+                    convertBtn.style.display = 'none';
+                    resetBtn.style.display = 'inline-block';
+                    
+                    // 添加调试信息显示
+                    if (data.debug_info) {
+                        console.log('调试信息:', data.debug_info);
+                        status.textContent += ` (${data.debug_info})`;
+                    }
+                } else {
+                    status.textContent = '❌ 服务器返回数据格式错误';
+                    // 确保复制按钮保持隐藏
+                    copyBtn.style.display = 'none';
+                    convertBtn.disabled = false;
+                    convertBtn.textContent = '🚀 读取剪切板内容自动转化为Markdown';
+                }
+                
+            } catch (error) {
+                console.error('转换错误:', error); // 添加调试日志
+                status.textContent = '❌ 转换失败: ' + error.message;
+                // 确保复制按钮保持隐藏
+                copyBtn.style.display = 'none';
+                convertBtn.disabled = false;
+                convertBtn.textContent = '🚀 读取剪切板内容自动转化为Markdown';
+            }
+        }
+
+        function copyResult() {
+            navigator.clipboard.writeText(resultArea.value).then(() => {
+                status.textContent = '✅ 已复制到剪贴板，可粘贴到Sublime/Typora';
+                copyBtn.textContent = '✅ 已复制！';
+                setTimeout(() => {
+                    copyBtn.textContent = '📋 复制转换后内容';
+                }, 2000);
+            });
+        }
+
+        function resetConverter() {
+            // 重置所有状态
+            resultArea.value = '';
+            status.textContent = '等待转换...';
+            
+            // 隐藏复制和重置按钮，显示转换按钮
+            copyBtn.style.display = 'none';
+            resetBtn.style.display = 'none';
+            convertBtn.style.display = 'inline-block';
+            convertBtn.disabled = false;
+            convertBtn.textContent = '🚀 读取剪切板内容自动转化为Markdown';
+        }
+    </script>
+</body>
+</html>

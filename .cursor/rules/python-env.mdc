@@ -1,0 +1,15 @@
+---
+alwaysApply: false
+---
+1. 编程语言是python
+2. 为该项目创建独立 Python 环境如下,所以如果再智能体模式下需要运行项目时，请先激活环境后再启动项目
+```bash
+# 创建名为 markdown-converter 的新环境
+conda create -n markdown-converter python=3.9
+
+# 激活环境
+conda activate markdown-converter
+
+# 安装必需依赖
+pip install flask pywin32 html2text
+```

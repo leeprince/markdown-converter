@@ -1,0 +1,15 @@
+# Conda环境配置文件
+# 创建环境命令: conda env create -f environment.yml
+# 激活环境命令: conda activate markdown-converter
+
+name: markdown-converter
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.9
+  - pip
+  - pip:
+    - Flask==2.3.3
+    - pywin32==306
+    - html2text==2020.1.16

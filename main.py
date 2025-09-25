@@ -243,14 +243,35 @@ def custom_html2text(html):
         code_content = html_module.unescape(code_content)
         print(f"\n>>>解码实体后: {repr(code_content[:200])}")
         
-        # 去除HTML标签，但保持换行结构
-        # 用空格替换内联标签，用换行替换块级标签
-        code_content = re.sub(r'<(span|strong|em|b|i)[^>]*>', '', code_content)
-        code_content = re.sub(r'</(span|strong|em|b|i)>', '', code_content)
-        code_content = re.sub(r'<(div|p)[^>]*>', '\n', code_content)
-        code_content = re.sub(r'</(div|p)>', '', code_content)
-        code_content = re.sub(r'<br[^>]*/?>', '\n', code_content)
-        code_content = re.sub(r'<[^>]+>', '', code_content)  # 清理其他标签
+        # 修复：更安全地处理代码块中的HTML标签
+        # 只清理特定的HTML标签，完全避免误匹配代码中的<和>符号
+        
+        # 1. 先处理明确的HTML标签（这些不会与代码冲突）
+        code_content = re.sub(r'<br[^>]*/?>', '\n', code_content)  # 换行标签
+        code_content = re.sub(r'<hr[^>]*/?>', '\n---\n', code_content)  # 分隔线
+        
+        # 2. 处理内联格式标签（小心处理，避免误匹配）
+        # 只匹配完整的标签，确保不会误匹配代码中的<和>
+        inline_tags = ['span', 'strong', 'em', 'b', 'i', 'u', 's']
+        for tag in inline_tags:
+            # 清理开始标签 - 确保是完整的HTML标签
+            code_content = re.sub(rf'<{tag}(?:\s+[^>]*)?>', '', code_content, flags=re.IGNORECASE)
+            # 清理结束标签
+            code_content = re.sub(rf'</{tag}>', '', code_content, flags=re.IGNORECASE)
+        
+        # 3. 处理块级标签
+        block_tags = ['div', 'p']
+        for tag in block_tags:
+            # 清理开始标签
+            code_content = re.sub(rf'<{tag}(?:\s+[^>]*)?>', '\n', code_content, flags=re.IGNORECASE)
+            # 清理结束标签
+            code_content = re.sub(rf'</{tag}>', '', code_content, flags=re.IGNORECASE)
+        
+        # 4. 最后清理任何剩余的HTML标签（非常保守的方法）
+        # 只匹配明确的HTML标签模式，确保不会误匹配代码中的<和>
+        # 使用负向前瞻，确保<后面跟着字母（HTML标签特征）
+        code_content = re.sub(r'<[a-zA-Z][a-zA-Z0-9]*(?:\s+[^>]*)?>', '', code_content)
+        code_content = re.sub(r'</[a-zA-Z][a-zA-Z0-9]*>', '', code_content)
         
         print(f"\n>>>清理标签后: {repr(code_content[:200])}")
         

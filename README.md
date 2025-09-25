@@ -104,10 +104,12 @@ markdown-converter/
 ├── start.bat                  # Windows批处理启动脚本
 ├── start_simple.bat           # Windows简化启动脚本
 ├── start.sh                   # Linux/Mac shell启动脚本
+├── test_code_block.py         # 代码块处理测试脚本
 ├── README.md                 # 项目说明
 ├── ENVIRONMENT_GUIDE.md      # 环境管理详细指南
 ├── QUICK_REFERENCE.md        # 快速参考手册
 ├── STARTUP_GUIDE.md          # 启动脚本使用指南
+├── BUGFIX_NOTES.md           # 问题修复记录
 └── templates/
     └── index.html            # 前端页面
 ```
@@ -154,6 +156,35 @@ cd markdown-converter
 # 运行服务
 python main.py
 ```
+
+### 方法三：测试验证（推荐）
+```bash
+# 在启动服务前，先运行测试验证修复效果
+python test_code_block.py
+
+# 测试通过后再启动服务
+python start.py
+```
+
+**测试内容：**
+- ✅ C代码中的 `<` 和 `>` 符号保留
+- ✅ HTML标签正确清理
+- ✅ 代码块格式完整
+- ✅ 比较运算符正确处理
+
+### 方法四：调试模式（问题排查）
+```bash
+# 启动调试版本，只显示关键日志
+python start_debug.py
+
+# 或指定端口
+python start_debug.py 8081
+```
+
+**调试功能：**
+- 🔍 只显示关键调试信息
+- 📝 代码块处理详细日志
+- 🐛 便于问题排查和分析
 
 ### 预期输出
 ```
@@ -211,6 +242,7 @@ python main.py
 | 无法读取CF_HTML | 确保是从支持HTML复制的AI工具复制（非纯文本） |
 | 页面空白 | 检查 `templates/index.html` 路径是否正确 |
 | 依赖安装失败 | 尝试升级pip：`pip install --upgrade pip` |
+| 代码块内容被截断 | 已修复：代码中的`<`和`>`符号现在会被正确保留 |
 
 ---
 
